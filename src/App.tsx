@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Page, Product } from './types';
+import { Page } from './types';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 
@@ -8,6 +8,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
 import { DemoBanner } from './components/layout/DemoBanner';
 import { ToastContainer } from './components/common/Toast';
+import { CommandPalette } from './components/common/CommandPalette';
 import { LeadModal } from './components/crm/LeadModal';
 import { ProductModal } from './components/inventory/ProductModal';
 
@@ -37,75 +38,74 @@ const AppContent: React.FC = () => {
 
   const [activePage, setActivePage] = useState<Page>('landing');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      return (window.localStorage.getItem('nexusflow_theme') as 'light' | 'dark') || 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
-  // Global Quick Modals
+  // Quick Modals
   const [isQuickLeadModalOpen, setIsQuickLeadModalOpen] = useState(false);
   const [isQuickProductModalOpen, setIsQuickProductModalOpen] = useState(false);
 
-  // Sync theme to root html element
+  // Sync theme to root element (always dark for NexusFlow)
   useEffect(() => {
     const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      window.localStorage.setItem('nexusflow_theme', theme);
-    } catch {}
-  }, [theme]);
+    root.classList.add('dark');
+  }, []);
 
-  // Auth routing enforcement: if user accesses dashboard while logged out, or logs in, handle transition
+  // Global Hotkey ⌘K / Ctrl+K for Command Palette
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const handleSetPage = (newPage: Page) => {
     setActivePage(newPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // 1. Public Landing Page
+  // Public Landing Page
   if (activePage === 'landing') {
     return (
-      <>
+      <div className="min-h-screen bg-[#08080D] text-[#F8FAFC] antialiased">
         <LandingPage setPage={handleSetPage} />
         <ToastContainer toasts={toasts} onRemove={removeToast} />
-      </>
+      </div>
     );
   }
 
-  // 2. Authentication Pages
+  // Authentication Pages
   if (activePage === 'login') {
     return (
-      <>
+      <div className="min-h-screen bg-[#08080D] text-[#F8FAFC] antialiased">
         <AuthPage mode="login" setPage={handleSetPage} />
         <ToastContainer toasts={toasts} onRemove={removeToast} />
-      </>
+      </div>
     );
   }
 
   if (activePage === 'signup') {
     return (
-      <>
+      <div className="min-h-screen bg-[#08080D] text-[#F8FAFC] antialiased">
         <AuthPage mode="signup" setPage={handleSetPage} />
         <ToastContainer toasts={toasts} onRemove={removeToast} />
-      </>
+      </div>
     );
   }
 
-  // 3. Application Workspace Shell
+  // Main Application Workspace Shell
   return (
-    <div className="min-h-screen bg-[#08080D] font-sans text-[#F8FAFC] flex flex-col md:flex-row antialiased">
+    <div className="min-h-screen bg-[#08080D] font-sans text-[#F8FAFC] flex flex-col md:flex-row antialiased selection:bg-[#818CF8]/30 selection:text-white">
       {/* Enterprise Sidebar */}
-      <Sidebar 
-        activePage={activePage} 
-        setPage={handleSetPage} 
-        isOpen={isSidebarOpen} 
-        setIsOpen={setIsSidebarOpen} 
+      <Sidebar
+        activePage={activePage}
+        setPage={handleSetPage}
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
       />
 
       {/* Main Content Viewport */}
@@ -114,23 +114,23 @@ const AppContent: React.FC = () => {
         <DemoBanner onOpenSettings={() => handleSetPage('settings')} />
 
         {/* Global Top Navbar */}
-        <Navbar 
-          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+        <Navbar
+          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           setPage={handleSetPage}
-          theme={theme} 
-          setTheme={setTheme} 
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          theme={theme}
+          setTheme={setTheme}
         />
 
         {/* Active Page View */}
         <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto overflow-y-auto">
           {activePage === 'dashboard' && (
-            <DashboardPage 
-              setPage={handleSetPage} 
+            <DashboardPage
+              setPage={handleSetPage}
               onOpenNewLead={() => setIsQuickLeadModalOpen(true)}
               onOpenNewProduct={() => setIsQuickProductModalOpen(true)}
             />
           )}
-
           {activePage === 'inbox' && <InboxPage setPage={handleSetPage} />}
           {activePage === 'leads' && <LeadsPage />}
           {activePage === 'customers' && <CustomersPage />}
@@ -152,16 +152,18 @@ const AppContent: React.FC = () => {
         </main>
       </div>
 
-      {/* Quick Access Modals */}
-      <LeadModal
-        isOpen={isQuickLeadModalOpen}
-        onClose={() => setIsQuickLeadModalOpen(false)}
+      {/* Global Command Palette */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        setPage={handleSetPage}
+        onOpenNewLead={() => setIsQuickLeadModalOpen(true)}
+        onOpenNewProduct={() => setIsQuickProductModalOpen(true)}
       />
 
-      <ProductModal
-        isOpen={isQuickProductModalOpen}
-        onClose={() => setIsQuickProductModalOpen(false)}
-      />
+      {/* Quick Access Modals */}
+      <LeadModal isOpen={isQuickLeadModalOpen} onClose={() => setIsQuickLeadModalOpen(false)} />
+      <ProductModal isOpen={isQuickProductModalOpen} onClose={() => setIsQuickProductModalOpen(false)} />
 
       {/* Global Toast System */}
       <ToastContainer toasts={toasts} onRemove={removeToast} />

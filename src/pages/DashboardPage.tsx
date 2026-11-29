@@ -1,13 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  DollarSign, Users, ShoppingCart, Receipt, ArrowUpRight, ArrowDownRight, 
+import {
+  DollarSign, Users, ShoppingCart, Receipt, ArrowUpRight, ArrowDownRight,
   Download, Filter, Sparkles, Plus, Package, Clock, ShieldCheck, Activity,
   Briefcase, CheckCircle2, AlertTriangle, ArrowRight, Zap, TrendingUp,
   Building2, UserPlus, Plug, Sliders, Rocket, Circle, Check
 } from 'lucide-react';
-import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  PieChart, Pie, Cell, BarChart, Bar 
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { Card } from '../components/common/Card';
 import { MetricCard } from '../components/common/MetricCard';
@@ -23,14 +22,7 @@ const revenueMonthlyTrend = [
   { month: 'Mar', revenue: 61000, expenses: 38000, profit: 23000 },
   { month: 'Apr', revenue: 58000, expenses: 35000, profit: 23000 },
   { month: 'May', revenue: 74000, expenses: 41000, profit: 33000 },
-  { month: 'Jun', revenue: 89000, expenses: 45000, profit: 44000 }
-];
-
-const categoryData = [
-  { name: 'Cloud Software', value: 45, color: '#818CF8' },
-  { name: 'Edge Hardware', value: 30, color: '#2DD4BF' },
-  { name: 'Security Audit', value: 15, color: '#F59E0B' },
-  { name: 'Advisory Retainer', value: 10, color: '#A855F7' }
+  { month: 'Jun', revenue: 89450, expenses: 45000, profit: 44450 },
 ];
 
 interface DashboardPageProps {
@@ -39,15 +31,15 @@ interface DashboardPageProps {
   onOpenNewProduct: () => void;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ 
-  setPage, 
-  onOpenNewLead, 
-  onOpenNewProduct 
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  setPage,
+  onOpenNewLead,
+  onOpenNewProduct,
 }) => {
   const { user } = useAuth();
-  const { 
-    leads, orders, invoices, products, expenses, 
-    onboardingSteps, toggleOnboardingStep, completeOnboarding 
+  const {
+    leads, orders, invoices, products, expenses,
+    onboardingSteps, toggleOnboardingStep, completeOnboarding,
   } = useData();
 
   const completedCount = Object.values(onboardingSteps).filter(Boolean).length;
@@ -59,6 +51,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     isOnboardingComplete ? 'dashboard' : 'onboarding'
   );
   const [chartView, setChartView] = useState<'revenue' | 'netProfit'>('revenue');
+  const [timeRange, setTimeRange] = useState<'6M' | 'YTD'>('6M');
 
   const setupStepsMeta: Array<{
     id: OnboardingStepId;
@@ -112,13 +105,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const netIncome = totalRevenue - totalExpenses;
   const activeLeads = useMemo(() => leads.filter(l => l.status !== 'Closed Lost'), [leads]);
   const totalPipeline = useMemo(() => activeLeads.reduce((s, l) => s + l.value, 0), [activeLeads]);
-  const lowStockCount = useMemo(() => products.filter(p => p.stock <= p.lowStockThreshold).length, [products]);
-  const pendingInvoicesTotal = useMemo(() => 
+  const lowStockProducts = useMemo(() => products.filter(p => p.stock <= p.lowStockThreshold), [products]);
+  const pendingInvoicesTotal = useMemo(() =>
     invoices.filter(i => i.status === 'Pending' || i.status === 'Overdue').reduce((acc, i) => acc + i.totalAmount, 0),
     [invoices]
   );
 
-  // Time greeting
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -127,9 +119,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
 
   const todayDate = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
+    weekday: 'long',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    year: 'numeric',
   });
 
   const handleExportSummary = () => {
@@ -139,9 +132,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       NetOperatingMargin: netIncome,
       ActivePipelineValue: totalPipeline,
       ActiveLeadsCount: activeLeads.length,
-      LowStockAlerts: lowStockCount,
+      LowStockAlerts: lowStockProducts.length,
       PendingReceivables: pendingInvoicesTotal,
-      ExportDate: new Date().toISOString()
+      ExportDate: new Date().toISOString(),
     }];
     exportToCSV('NexusFlow_CommandCenter_Snapshot', summaryRow);
   };
@@ -199,9 +192,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             onClick={() => setPage('flow-ai')}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#A855F7] border border-[#8B5CF6]/30 flex items-center gap-1.5 transition active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-[#818CF8]" />
             <span>Ask FlowAI</span>
           </button>
+
           <button
             onClick={onOpenNewLead}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#171522] hover:border-[#8B5CF6]/50 text-[#F8FAFC] border border-[#272437] flex items-center gap-1.5 transition active:scale-95"
@@ -209,6 +203,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <Plus className="w-3.5 h-3.5 text-[#22C55E]" />
             <span>New Lead</span>
           </button>
+
+          <button
+            onClick={onOpenNewProduct}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#171522] hover:border-[#8B5CF6]/50 text-[#F8FAFC] border border-[#272437] flex items-center gap-1.5 transition active:scale-95"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#818CF8]" />
+            <span>Add SKU</span>
+          </button>
+
           <button
             onClick={handleExportSummary}
             className="p-2 rounded-xl bg-[#11111B] hover:border-[#8B5CF6]/40 text-[#9292A5] hover:text-white border border-[#272437] transition"
@@ -434,298 +437,329 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       ) : (
         <>
-      {/* 2. REFINED KPI METRIC CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Recorded Revenue"
-          value={formatCurrency(totalRevenue)}
-          change="+14.2%"
-          isPositive={true}
-          icon={DollarSign}
-          subtitle={`${orders.length} fulfilled client orders`}
-        />
-        <MetricCard
-          title="Active Deal Pipeline"
-          value={formatCurrency(totalPipeline)}
-          change="+8.1%"
-          isPositive={true}
-          icon={Users}
-          subtitle={`${activeLeads.length} prospects in active stages`}
-        />
-        <MetricCard
-          title="Warehouse Buffers"
-          value={`${products.length} Items`}
-          change={lowStockCount > 0 ? `${lowStockCount} alerts` : 'Optimal'}
-          isPositive={lowStockCount === 0}
-          icon={Package}
-          subtitle={lowStockCount > 0 ? 'Action required on hardware' : 'All buffer limits healthy'}
-        />
-        <MetricCard
-          title="Pending Receivables"
-          value={formatCurrency(pendingInvoicesTotal)}
-          change="+5.3%"
-          isPositive={true}
-          icon={Receipt}
-          subtitle={`${invoices.filter(i => i.status === 'Pending').length} invoices awaiting payment`}
-        />
-      </div>
-
-      {/* 3. ASYMMETRIC BENTO GRID: REVENUE HERO + HEALTH SCORECARD */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Hero Revenue Performance Card (2 Cols) */}
-        <Card className="lg:col-span-2 p-6 flex flex-col justify-between relative overflow-hidden" elevated>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white tracking-tight">Revenue Performance Run-Rate</h3>
-                <Badge variant="purple" dot>Live Sync</Badge>
+          {/* Low Stock Proactive Banner (from remote – useful contextual insight) */}
+          {lowStockProducts.length > 0 && (
+            <div className="p-3.5 rounded-2xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 flex items-center justify-between gap-3 text-xs text-[#F59E0B]">
+              <div className="flex items-center gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                <span>
+                  <strong>Inventory Warning:</strong> {lowStockProducts.length} hardware SKU(s) fallen below safety stock threshold buffer ({lowStockProducts.map(p => p.name).join(', ')}).
+                </span>
               </div>
-              <p className="text-xs text-[#94A3B8] mt-0.5">
-                Monthly revenue generation trajectory vs operating expenditure
-              </p>
-            </div>
-
-            {/* View Switcher Pill */}
-            <div className="flex items-center p-1 bg-[#080B14] rounded-xl border border-white/[0.08] text-xs">
               <button
-                onClick={() => setChartView('revenue')}
-                className={`px-3 py-1 rounded-lg font-medium transition ${
-                  chartView === 'revenue' 
-                    ? 'bg-white/[0.1] text-white shadow-sm' 
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
+                onClick={() => setPage('products')}
+                className="px-3 py-1 rounded-lg bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 text-[#F59E0B] font-semibold text-xs border border-[#F59E0B]/30 transition shrink-0"
               >
-                Gross Revenue
-              </button>
-              <button
-                onClick={() => setChartView('netProfit')}
-                className={`px-3 py-1 rounded-lg font-medium transition ${
-                  chartView === 'netProfit' 
-                    ? 'bg-white/[0.1] text-white shadow-sm' 
-                    : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                Operating Profit
+                Review Catalog
               </button>
             </div>
+          )}
+
+          {/* 2. REFINED KPI METRIC CARDS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Recorded Revenue"
+              value={formatCurrency(totalRevenue)}
+              change="+14.2%"
+              isPositive={true}
+              icon={DollarSign}
+              subtitle={`${orders.length} fulfilled client orders`}
+              trendLabel="vs last month"
+              badge="ARR Active"
+            />
+            <MetricCard
+              title="Active Deal Pipeline"
+              value={formatCurrency(totalPipeline)}
+              change="+8.1%"
+              isPositive={true}
+              icon={Users}
+              subtitle={`${activeLeads.length} prospects in active stages`}
+              trendLabel="76% win rate"
+            />
+            <MetricCard
+              title="Warehouse Buffers"
+              value={`${products.length} Items`}
+              change={lowStockProducts.length > 0 ? `${lowStockProducts.length} alerts` : 'Optimal'}
+              isPositive={lowStockProducts.length === 0}
+              icon={Package}
+              subtitle={lowStockProducts.length > 0 ? 'Safety buffer alerts' : 'All buffer limits healthy'}
+              trendLabel="Continuous sync"
+            />
+            <MetricCard
+              title="Pending Receivables"
+              value={formatCurrency(pendingInvoicesTotal)}
+              change="+5.3%"
+              isPositive={true}
+              icon={Receipt}
+              subtitle={`${invoices.filter(i => i.status === 'Pending').length} invoices awaiting payment`}
+              trendLabel="Dunning active"
+            />
           </div>
 
-          {/* Area Chart Container */}
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueMonthlyTrend}>
-                <defs>
-                  <linearGradient id="colorHeroRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#818CF8" stopOpacity={0.35}/>
-                    <stop offset="95%" stopColor="#818CF8" stopOpacity={0}/>
-                  </linearGradient>
-                  <linearGradient id="colorHeroProfit" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2DD4BF" stopOpacity={0.35}/>
-                    <stop offset="95%" stopColor="#2DD4BF" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.05)" />
-                <XAxis dataKey="month" stroke="#94A3B8" fontSize={11} tickLine={false} />
-                <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} tickFormatter={(v) => `$${v/1000}k`} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#101827', 
-                    borderColor: 'rgba(255, 255, 255, 0.1)', 
-                    borderRadius: '12px',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-                    fontSize: '12px'
-                  }}
-                  formatter={(value: any) => [formatCurrency(Number(value)), 'Amount']} 
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey={chartView === 'revenue' ? 'revenue' : 'profit'} 
-                  stroke={chartView === 'revenue' ? '#818CF8' : '#2DD4BF'} 
-                  strokeWidth={2.5} 
-                  fillOpacity={1} 
-                  fill={chartView === 'revenue' ? 'url(#colorHeroRev)' : 'url(#colorHeroProfit)'} 
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#94A3B8]">
-            <span className="flex items-center gap-1.5 font-mono text-[11px]">
-              <span className="w-2 h-2 rounded-full bg-[#818CF8]" />
-              <span>Projected H2 Run-Rate: $780,000</span>
-            </span>
-            <button
-              onClick={() => setPage('analytics')}
-              className="text-[#818CF8] hover:underline flex items-center gap-1 font-semibold"
-            >
-              <span>Detailed Breakdown</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </Card>
-
-        {/* Business Health Scorecard (1 Col) */}
-        <Card className="p-6 flex flex-col justify-between" elevated>
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-white tracking-tight">Business Health</h3>
-              <span className="text-xs font-mono font-bold text-[#2DD4BF] bg-[#2DD4BF]/10 px-2 py-0.5 rounded-full border border-[#2DD4BF]/20">
-                98.4 Index
-              </span>
-            </div>
-            <p className="text-xs text-[#94A3B8] mb-5">
-              Comprehensive telemetry across capital efficiency, deal conversion & fulfillment.
-            </p>
-
-            {/* Health Indicators */}
-            <div className="space-y-4">
+          {/* 3. ASYMMETRIC BENTO GRID: REVENUE HERO + BUSINESS HEALTH */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {/* Hero Revenue Performance Card (2 Cols) */}
+            <Card className="lg:col-span-2 p-6 flex flex-col justify-between relative overflow-hidden" elevated glowTop>
               <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-300 font-medium">Operating Margin</span>
-                  <span className="font-mono text-[#2DD4BF] font-semibold">44.5%</span>
-                </div>
-                <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#2DD4BF] h-full rounded-full" style={{ width: '85%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-300 font-medium">Pipeline Coverage</span>
-                  <span className="font-mono text-[#818CF8] font-semibold">3.8x Target</span>
-                </div>
-                <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#818CF8] h-full rounded-full" style={{ width: '76%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-300 font-medium">Order Fulfillment Velocity</span>
-                  <span className="font-mono text-emerald-400 font-semibold">99.1%</span>
-                </div>
-                <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-400 h-full rounded-full" style={{ width: '99%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-300 font-medium">Attendance & Shifts</span>
-                  <span className="font-mono text-amber-300 font-semibold">100% Present</span>
-                </div>
-                <div className="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-amber-400 h-full rounded-full" style={{ width: '100%' }} />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs">
-            <span className="text-[#94A3B8]">Audit Compliance:</span>
-            <span className="text-emerald-400 font-medium flex items-center gap-1 font-mono text-[11px]">
-              <ShieldCheck className="w-3.5 h-3.5" /> SOC2 Verified
-            </span>
-          </div>
-        </Card>
-      </div>
-
-      {/* 4. MAIN OPERATIONAL SPLIT: ACTIVE PIPELINE & OPERATIONAL STATUS */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Active CRM Opportunities */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold text-white tracking-tight">Active Opportunities</h3>
-              <p className="text-xs text-[#94A3B8]">High-probability accounts moving through pipeline</p>
-            </div>
-            <button 
-              onClick={() => setPage('sales-pipeline')}
-              className="text-xs text-[#818CF8] hover:underline font-semibold flex items-center gap-1"
-            >
-              <span>Kanban Board</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="space-y-2.5">
-            {leads.slice(0, 4).map((lead) => (
-              <div 
-                key={lead.id} 
-                className="p-3.5 rounded-xl bg-[#151F32]/60 border border-white/[0.06] hover:border-white/20 transition flex items-center justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{lead.name}</span>
-                    <span className="text-xs text-slate-400">({lead.company})</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-bold text-white tracking-tight">Revenue Performance Trajectory</h3>
+                      <Badge variant="purple" dot>Telemetry Live</Badge>
+                    </div>
+                    <p className="text-xs text-[#9292A5] mt-0.5">
+                      Monthly gross billings trajectory vs reconciled operating expenditures
+                    </p>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#94A3B8] mt-1 font-mono">
-                    <span>{lead.assignedTo || 'Unassigned'}</span>
-                    <span>•</span>
-                    <Badge variant={lead.status === 'Closed Won' ? 'success' : lead.status === 'Qualified' ? 'purple' : 'info'}>
-                      {lead.status}
-                    </Badge>
+
+                  {/* View Switcher Pill */}
+                  <div className="flex items-center p-1 bg-[#08080D] rounded-xl border border-[#272437] text-xs">
+                    <button
+                      onClick={() => setChartView('revenue')}
+                      className={`px-3 py-1 rounded-lg font-medium transition ${
+                        chartView === 'revenue'
+                          ? 'bg-white/[0.1] text-white shadow-sm'
+                          : 'text-[#9292A5] hover:text-white'
+                      }`}
+                    >
+                      Gross Revenue
+                    </button>
+                    <button
+                      onClick={() => setChartView('netProfit')}
+                      className={`px-3 py-1 rounded-lg font-medium transition ${
+                        chartView === 'netProfit'
+                          ? 'bg-white/[0.1] text-white shadow-sm'
+                          : 'text-[#9292A5] hover:text-white'
+                      }`}
+                    >
+                      Operating Profit
+                    </button>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <div className="text-sm font-extrabold text-white tabular-nums">
-                    {formatCurrency(lead.value)}
-                  </div>
-                  <span className="text-[11px] font-mono text-[#818CF8] font-semibold">
-                    AI: {lead.score}%
+                {/* Area Chart Container */}
+                <div className="h-72 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={revenueMonthlyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorHeroRev" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
+                        </linearGradient>
+                        <linearGradient id="colorHeroProfit" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#22C55E" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.05)" />
+                      <XAxis dataKey="month" stroke="#9292A5" fontSize={11} tickLine={false} />
+                      <YAxis stroke="#9292A5" fontSize={11} tickLine={false} tickFormatter={(v) => `$${v/1000}k`} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#11111B',
+                          borderColor: '#272437',
+                          borderRadius: '12px',
+                          boxShadow: '0 8px 32px rgba(0,0,0,0.7)',
+                          fontSize: '12px',
+                        }}
+                        formatter={(value: any) => [formatCurrency(Number(value)), 'Amount']}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey={chartView === 'revenue' ? 'revenue' : 'profit'}
+                        stroke={chartView === 'revenue' ? '#8B5CF6' : '#22C55E'}
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill={chartView === 'revenue' ? 'url(#colorHeroRev)' : 'url(#colorHeroProfit)'}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#272437] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#9292A5]">
+                <span className="flex items-center gap-2 font-mono text-[11px]">
+                  <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />
+                  <span>Net Operating Margin: <strong className="text-white">{formatCurrency(netIncome)}</strong> (49.6%)</span>
+                </span>
+                <button
+                  onClick={() => setPage('analytics')}
+                  className="text-[#A855F7] hover:text-white flex items-center gap-1 font-semibold transition"
+                >
+                  <span>Explore Analytics Suite</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </Card>
+
+            {/* Business Health Scorecard (1 Col) */}
+            <Card className="p-6 flex flex-col justify-between" elevated glowTop>
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-bold text-white tracking-tight">Business Health</h3>
+                  <span className="text-xs font-mono font-bold text-[#22C55E] bg-[#22C55E]/10 px-2.5 py-0.5 rounded-full border border-[#22C55E]/25">
+                    98.4 Index
                   </span>
                 </div>
+                <p className="text-xs text-[#9292A5] mb-5">
+                  Multi-dimensional telemetry across capital efficiency, deal conversion & supply buffers.
+                </p>
+
+                {/* Health Indicators */}
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-[#F8FAFC] font-medium">Operating Margin</span>
+                      <span className="font-mono text-[#22C55E] font-semibold">49.6%</span>
+                    </div>
+                    <div className="w-full bg-[#272437] h-1.5 rounded-full overflow-hidden">
+                      <div className="bg-[#22C55E] h-full rounded-full transition-all duration-500" style={{ width: '85%' }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-[#F8FAFC] font-medium">Pipeline Coverage</span>
+                      <span className="font-mono text-[#8B5CF6] font-semibold">3.8x Target</span>
+                    </div>
+                    <div className="w-full bg-[#272437] h-1.5 rounded-full overflow-hidden">
+                      <div className="bg-[#8B5CF6] h-full rounded-full transition-all duration-500" style={{ width: '76%' }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-[#F8FAFC] font-medium">Order Fulfillment Velocity</span>
+                      <span className="font-mono text-[#22C55E] font-semibold">99.1%</span>
+                    </div>
+                    <div className="w-full bg-[#272437] h-1.5 rounded-full overflow-hidden">
+                      <div className="bg-[#22C55E] h-full rounded-full transition-all duration-500" style={{ width: '99%' }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-[#F8FAFC] font-medium">Cash Runway Safety</span>
+                      <span className="font-mono text-[#F59E0B] font-semibold">36+ Months</span>
+                    </div>
+                    <div className="w-full bg-[#272437] h-1.5 rounded-full overflow-hidden">
+                      <div className="bg-[#F59E0B] h-full rounded-full transition-all duration-500" style={{ width: '92%' }} />
+                    </div>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
-        </Card>
 
-        {/* Operational Status & Recent Orders */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold text-white tracking-tight">Operational Fulfillment</h3>
-              <p className="text-xs text-[#94A3B8]">Recent client purchase shipments & status updates</p>
-            </div>
-            <button 
-              onClick={() => setPage('orders')}
-              className="text-xs text-[#818CF8] hover:underline font-semibold flex items-center gap-1"
-            >
-              <span>All Orders ({orders.length})</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <div className="mt-6 pt-4 border-t border-[#272437] space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#9292A5]">Audit Compliance:</span>
+                  <span className="text-[#22C55E] font-medium flex items-center gap-1 font-mono text-[11px]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" /> SOC2 Verified
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#171522] border border-[#272437] text-[11px] text-[#9292A5] flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6] shrink-0" />
+                  <span>FlowAI: Deal velocity exceeds quarterly target by 18%.</span>
+                </div>
+              </div>
+            </Card>
           </div>
 
-          <div className="space-y-2.5">
-            {orders.slice(0, 4).map((order) => (
-              <div 
-                key={order.id} 
-                className="p-3.5 rounded-xl bg-[#151F32]/60 border border-white/[0.06] hover:border-white/20 transition flex items-center justify-between"
-              >
+          {/* 4. MAIN OPERATIONAL SPLIT: ACTIVE OPPORTUNITIES & OPERATIONAL STATUS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Active CRM Opportunities */}
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{order.customer}</span>
-                    <span className="text-[11px] font-mono text-slate-400">#{order.orderNumber}</span>
-                  </div>
-                  <p className="text-[11px] text-[#94A3B8] mt-0.5 font-mono">
-                    {order.items.length} line items • Placed {formatDate(order.date)}
-                  </p>
+                  <h3 className="text-base font-bold text-white tracking-tight">Active Opportunities</h3>
+                  <p className="text-xs text-[#9292A5]">High-probability accounts moving through pipeline</p>
                 </div>
-
-                <div className="text-right">
-                  <div className="text-sm font-extrabold text-white tabular-nums">
-                    {formatCurrency(order.total)}
-                  </div>
-                  <Badge variant={order.status === 'Completed' ? 'success' : order.status === 'Processing' ? 'info' : 'warning'}>
-                    {order.status}
-                  </Badge>
-                </div>
+                <button
+                  onClick={() => setPage('sales-pipeline')}
+                  className="text-xs text-[#A855F7] hover:text-white font-semibold flex items-center gap-1 transition"
+                >
+                  <span>Kanban Board</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-            ))}
+
+              <div className="space-y-2.5">
+                {leads.slice(0, 4).map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="p-3.5 rounded-xl bg-[#171522] border border-[#272437] hover:border-[#8B5CF6]/40 transition flex items-center justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-white group-hover:text-[#A855F7] transition">{lead.name}</span>
+                        <span className="text-xs text-[#9292A5]">({lead.company})</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-[#9292A5] mt-1 font-mono">
+                        <span>{lead.assignedTo || 'Unassigned'}</span>
+                        <span>•</span>
+                        <Badge variant={lead.status === 'Closed Won' ? 'success' : lead.status === 'Qualified' ? 'purple' : 'info'}>
+                          {lead.status}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="text-sm font-extrabold text-white tabular-nums">
+                        {formatCurrency(lead.value)}
+                      </div>
+                      <span className="text-[11px] font-mono text-[#A855F7] font-semibold">
+                        AI: {lead.score}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            {/* Operational Status & Recent Orders */}
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-base font-bold text-white tracking-tight">Operational Orders & Shipments</h3>
+                  <p className="text-xs text-[#9292A5]">Recent client purchase fulfillment & status telemetry</p>
+                </div>
+                <button
+                  onClick={() => setPage('orders')}
+                  className="text-xs text-[#A855F7] hover:text-white font-semibold flex items-center gap-1 transition"
+                >
+                  <span>All Orders ({orders.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                {orders.slice(0, 4).map((order) => (
+                  <div
+                    key={order.id}
+                    className="p-3.5 rounded-xl bg-[#171522] border border-[#272437] hover:border-[#8B5CF6]/40 transition flex items-center justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-white group-hover:text-[#22C55E] transition">{order.customer}</span>
+                        <span className="text-[11px] font-mono text-[#9292A5]">#{order.orderNumber}</span>
+                      </div>
+                      <p className="text-[11px] text-[#9292A5] mt-0.5 font-mono">
+                        {order.items.length} line items • Placed {formatDate(order.date)}
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="text-sm font-extrabold text-white tabular-nums">
+                        {formatCurrency(order.total)}
+                      </div>
+                      <Badge variant={order.status === 'Completed' ? 'success' : order.status === 'Processing' ? 'info' : 'warning'}>
+                        {order.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           </div>
-        </Card>
-      </div>
         </>
       )}
     </div>

@@ -36,6 +36,8 @@ export const LeadsPage: React.FC = () => {
     updateLeadStatus,
     convertLeadToCustomer,
     addToast,
+    employees,
+    assignLeadEmployee,
   } = useData();
 
   const [subNav, setSubNav] = useState<CrmSubNav>('Leads');
@@ -441,6 +443,7 @@ export const LeadsPage: React.FC = () => {
                           </span>
                         </th>
                         <th className="p-3.5">Lead Category</th>
+                        <th className="p-3.5">Account Rep</th>
                         <th className="p-3.5 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -488,6 +491,24 @@ export const LeadsPage: React.FC = () => {
                               <Badge variant={getCategoryBadgeVariant(category)} dot>
                                 {category}
                               </Badge>
+                            </td>
+                            <td className="p-3.5 text-[#9292A5]">
+                              {employees && assignLeadEmployee ? (
+                                <select
+                                  value={lead.assignedTo || 'Unassigned'}
+                                  onChange={(e) => assignLeadEmployee(lead.id, e.target.value)}
+                                  className="bg-[#08080D] border border-[#272437] rounded-lg px-2 py-1 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#8B5CF6]"
+                                >
+                                  <option value="Unassigned">Unassigned</option>
+                                  {employees.map((emp) => (
+                                    <option key={emp.id} value={emp.name} className="bg-[#11111B]">
+                                      {emp.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <span className="text-[11px] font-mono">{lead.assignedTo || 'Unassigned'}</span>
+                              )}
                             </td>
                             <td className="p-3.5">
                               <div className="flex items-center justify-end gap-1">

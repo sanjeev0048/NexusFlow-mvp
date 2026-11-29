@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Menu, Search, Bell, Clock, ChevronDown, Settings, CreditCard, LogOut, Sparkles, AlertTriangle, Users
+  Menu, Search, Bell, Clock, ChevronDown, Settings, CreditCard, LogOut, Sparkles, AlertTriangle, Users,
 } from 'lucide-react';
 import { Page } from '../../types';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   toggleSidebar,
   setPage,
   onOpenCommandPalette,
+  theme,
+  setTheme,
 }) => {
   const { user, logout } = useAuth();
   const { currentAttendance, toggleCheckIn, products, leads, flows } = useData();
@@ -48,14 +50,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Search className="w-3.5 h-3.5 text-[#9292A5] mr-2.5 group-hover:text-[#A855F7] transition-colors" />
           <span className="flex-1 truncate">Search leads, automations, inventory, invoices...</span>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-[#9292A5] bg-[#171522] border border-[#272437] rounded">
-            ⌘K
-          </kbd>
+          <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-[#9292A5] bg-[#171522] border border-[#272437] rounded">⌘K</kbd>
         </button>
       </div>
 
       <div className="flex items-center gap-2.5">
-        {/* Quick Shift Attendance Punch */}
+        {/* Attendance Punch */}
         <button
           onClick={toggleCheckIn}
           className={`px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-2 transition active:scale-95 ${
@@ -67,9 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <span className={`w-2 h-2 rounded-full ${isCheckedIn ? 'bg-[#22C55E] animate-ping' : 'bg-[#9292A5]'}`} />
           <Clock className="w-3.5 h-3.5 text-[#9292A5]" />
-          <span className="hidden sm:inline">
-            {isCheckedIn ? `In: ${currentAttendance.checkIn}` : 'Clock In'}
-          </span>
+          <span className="hidden sm:inline">{isCheckedIn ? `In: ${currentAttendance.checkIn}` : 'Clock In'}</span>
         </button>
 
         <div className="h-4 w-[1px] bg-[#272437] mx-1" />
@@ -89,7 +87,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#8B5CF6] rounded-full ring-2 ring-[#08080D]" />
             )}
           </button>
-
           {notifOpen && (
             <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#11111B] border border-[#272437] shadow-card-elevated p-3 z-50 space-y-2">
               <div className="flex items-center justify-between px-1 pb-2 border-b border-[#272437]">
@@ -141,6 +138,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
+        {/* User Pill */}
+        <div className="flex items-center gap-2 pl-1 py-1 pr-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/20 transition">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#818CF8] to-[#2DD4BF] text-[#080B14] flex items-center justify-center font-bold text-xs shadow-sm">
+            {user?.name?.charAt(0) || 'A'}
+          </div>
+          <div className="hidden lg:block text-left pr-1">
+            <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Alex Morgan'}</div>
+            {user?.role && <div className="text-[10px] font-mono text-[#9292A5] capitalize">{user?.role}</div>}
+          </div>
+        </div>
+
         {/* User Profile Menu */}
         <div className="relative">
           <button
@@ -154,12 +162,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {user?.name?.charAt(0) || 'A'}
             </div>
             <div className="hidden lg:block text-left pr-1">
-              <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">
-                {user?.name || 'Alex Morgan'}
-              </div>
-              <div className="text-[10px] text-[#9292A5] font-mono capitalize">
-                {user?.role || 'Admin'}
-              </div>
+              <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Alex Morgan'}</div>
+              {user?.role && <div className="text-[10px] text-[#9292A5] font-mono">{user?.role || 'Admin'}</div>}
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#9292A5] hidden sm:block" />
           </button>

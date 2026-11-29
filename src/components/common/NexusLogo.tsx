@@ -7,11 +7,11 @@ interface NexusLogoProps {
   badge?: string;
 }
 
-export const NexusLogo: React.FC<NexusLogoProps> = ({ 
-  size = 'md', 
-  showText = true, 
+export const NexusLogo: React.FC<NexusLogoProps> = ({
+  size = 'md',
+  showText = true,
   className = '',
-  badge
+  badge,
 }) => {
   const iconSizes = {
     sm: 'w-7 h-7',
@@ -21,24 +21,24 @@ export const NexusLogo: React.FC<NexusLogoProps> = ({
   }[size];
 
   const textSizes = {
-    sm: 'text-base',
-    md: 'text-lg',
-    lg: 'text-xl',
-    xl: 'text-2xl',
+    sm: 'text-sm sm:text-base',
+    md: 'text-base sm:text-lg',
+    lg: 'text-lg sm:text-xl',
+    xl: 'text-xl sm:text-2xl',
   }[size];
 
   return (
-    <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 select-none group cursor-pointer ${className}`}>
       {/* Minimal geometric N symbol */}
       <div className={`relative ${iconSizes} rounded-xl bg-[#11111B] border border-[#272437] shadow-card-subtle flex items-center justify-center p-1.5 transition-all duration-300 group-hover:border-[#8B5CF6]/50 group-hover:shadow-glow-primary`}>
         {/* Subtle interior glow */}
         <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#8B5CF6]/20 via-transparent to-[#A855F7]/20 pointer-events-none" />
-        
-        <svg 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          xmlns="http://www.w3.org/2000/svg" 
-          className="w-full h-full relative z-10"
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-full relative z-10 transition-transform duration-300 group-hover:scale-105"
         >
           <path d="M5 4.5V19.5" stroke="#8B5CF6" strokeWidth="2.75" strokeLinecap="round" />
           <path d="M5 5.5L19 18.5" stroke="url(#nexus-grad)" strokeWidth="2.75" strokeLinecap="round" />
