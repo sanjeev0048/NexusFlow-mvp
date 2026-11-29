@@ -198,7 +198,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({ setPage }) => 
                     </div>
                     <div className="p-3 rounded-xl bg-[#151F32] border border-white/10 space-y-1">
                       <div className="font-bold text-white text-xs">NovaTech Robotics</div>
-                      <div className="text-[11px] text-[#94A3B8]">Contact: Elena Rostova • Rep: Marcus</div>
+                      <div className="text-[11px] text-[#94A3B8]">Contact: Sneha Nair • Rep: Karthik Raj</div>
                       <div className="flex items-center justify-between text-[11px] pt-1">
                         <span className="text-emerald-400 font-mono font-bold">$42,000</span>
                         <span className="text-[#818CF8] font-mono">94% AI Score</span>

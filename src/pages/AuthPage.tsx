@@ -16,9 +16,9 @@ interface AuthPageProps {
 export const AuthPage: React.FC<AuthPageProps> = ({ mode, setPage }) => {
   const { loginWithEmail, signUpWithEmail, loginAsDemoUser, isSupabaseActive } = useAuth();
 
-  const [email, setEmail] = useState('demo@nexusflow.io');
-  const [password, setPassword] = useState('password123');
-  const [name, setName] = useState('Alex Morgan');
+  const [email, setEmail] = useState('nexusflow@gmail.com');
+  const [password, setPassword] = useState('nexusflow@2026');
+  const [name, setName] = useState('Sanjeev');
   const [showPassword, setShowPassword] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -306,7 +306,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, setPage }) => {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Morgan"
+                  placeholder="Sanjeev"
                   className="w-full px-3.5 py-2.5 bg-[#08080D] border border-[#272437] rounded-xl text-sm text-[#F8FAFC] placeholder-[#9292A5]/50 focus:outline-none focus:border-[#8B5CF6] transition"
                 />
               </div>
@@ -320,7 +320,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, setPage }) => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@nexusflow.io"
+                  placeholder="nexusflow@gmail.com"
                   className="w-full pl-10 pr-3.5 py-2.5 bg-[#08080D] border border-[#272437] rounded-xl text-sm text-[#F8FAFC] placeholder-[#9292A5]/50 focus:outline-none focus:border-[#8B5CF6] transition"
                 />
               </div>

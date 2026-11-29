@@ -25,11 +25,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { currentAttendance, toggleCheckIn, products, leads, flows } = useData();
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const isCheckedIn = !!currentAttendance?.checkIn && !currentAttendance?.checkOut;
   const lowStockCount = products.filter((p) => p.stock <= p.lowStockThreshold).length;
   const newLeadsCount = leads.filter((l) => l.status === 'New').length;
   const activeFlowsCount = flows.filter((f) => f.active).length;
+
+  const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80';
 
   return (
     <header className="sticky top-0 z-30 bg-[#08080D]/85 backdrop-blur-md border-b border-[#272437] px-4 md:px-8 py-2.5 flex items-center justify-between">
@@ -104,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Users className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
                   <div>
                     <div className="font-medium text-[#F8FAFC]">{newLeadsCount} New CRM Lead(s)</div>
-                    <div className="text-[11px] text-[#9292A5]">Ready for qualification and assignment.</div>
+                    <div className="text-[11px] text-[#9292A5]">Ready for qualification &amp; assignment.</div>
                   </div>
                 </button>
                 <button
@@ -117,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
                   <div>
                     <div className="font-medium text-[#F8FAFC]">{lowStockCount} Low Stock Alert(s)</div>
-                    <div className="text-[11px] text-[#9292A5]">Inventory SKUs below threshold.</div>
+                    <div className="text-[11px] text-[#9292A5]">Inventory SKUs below buffer threshold.</div>
                   </div>
                 </button>
                 <button
@@ -138,13 +141,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* User Pill */}
+        {/* User Pill with Photo & Fallback */}
         <div className="flex items-center gap-2 pl-1 py-1 pr-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/20 transition">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#818CF8] to-[#2DD4BF] text-[#080B14] flex items-center justify-center font-bold text-xs shadow-sm">
-            {user?.name?.charAt(0) || 'A'}
-          </div>
+          {!imgError && userAvatar ? (
+            <img
+              src={userAvatar}
+              alt={user?.name || 'User'}
+              onError={() => setImgError(true)}
+              className="w-7 h-7 rounded-lg object-cover border border-[#8B5CF6]/30 shadow-sm"
+            />
+          ) : (
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#8B5CF6] to-[#A855F7] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              {user?.name?.charAt(0) || 'A'}
+            </div>
+          )}
           <div className="hidden lg:block text-left pr-1">
-            <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Alex Morgan'}</div>
+            <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Sanjeev'}</div>
             {user?.role && <div className="text-[10px] font-mono text-[#9292A5] capitalize">{user?.role}</div>}
           </div>
         </div>
@@ -158,12 +170,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="flex items-center gap-2 pl-1.5 py-1 pr-2.5 rounded-xl bg-[#11111B] border border-[#272437] hover:border-[#8B5CF6]/40 transition"
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#8B5CF6] to-[#A855F7] text-white flex items-center justify-center font-bold text-xs shadow-glow-primary">
-              {user?.name?.charAt(0) || 'A'}
-            </div>
+            {!imgError && userAvatar ? (
+              <img
+                src={userAvatar}
+                alt={user?.name || 'User'}
+                className="w-7 h-7 rounded-lg object-cover border border-[#8B5CF6]/40 shadow-glow-primary"
+              />
+            ) : (
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#8B5CF6] to-[#A855F7] text-white flex items-center justify-center font-bold text-xs shadow-glow-primary">
+                {user?.name?.charAt(0) || 'A'}
+              </div>
+            )}
             <div className="hidden lg:block text-left pr-1">
-              <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Alex Morgan'}</div>
-              {user?.role && <div className="text-[10px] text-[#9292A5] font-mono">{user?.role || 'Admin'}</div>}
+              <div className="text-xs font-semibold text-[#F8FAFC] leading-tight">{user?.name || 'Sanjeev'}</div>
+              <div className="text-[10px] text-[#9292A5] font-mono capitalize">{user?.role || 'Admin'}</div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#9292A5] hidden sm:block" />
           </button>
@@ -188,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full px-3 py-2 rounded-xl flex items-center gap-2 text-[#F8FAFC] hover:bg-[#171522] transition"
               >
                 <CreditCard className="w-3.5 h-3.5 text-[#9292A5]" />
-                <span>Billing & Flow Quota</span>
+                <span>Billing &amp; Flow Quota</span>
               </button>
               <div className="h-[1px] bg-[#272437] my-1" />
               <button

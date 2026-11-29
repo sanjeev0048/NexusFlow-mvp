@@ -34,7 +34,7 @@ const NODE_LIBRARY: NodeTemplate[] = [
   { category: 'action', type: 'Send WhatsApp', label: 'Send WhatsApp', description: 'Send WhatsApp template msg', defaultConfig: { template: 'Instant Reply' } },
   { category: 'action', type: 'Create Task', label: 'Create Task', description: 'Create operational follow-up', defaultConfig: { queue: 'Sales Ops' } },
   { category: 'action', type: 'Update CRM', label: 'Update CRM', description: 'Update lead stage or field', defaultConfig: { stage: 'Qualified' } },
-  { category: 'action', type: 'Assign Employee', label: 'Assign Employee', description: 'Route to account executive', defaultConfig: { assignee: 'Sophia Chen' } },
+  { category: 'action', type: 'Assign Employee', label: 'Assign Employee', description: 'Route to account executive', defaultConfig: { assignee: 'Karthik Raj' } },
   { category: 'action', type: 'Trigger FlowAI', label: 'Trigger FlowAI', description: 'AI enrichment & scoring', defaultConfig: { model: 'FlowAI-Enterprise' } },
   // CONDITION NODES
   { category: 'condition', type: 'If / Else', label: 'If / Else', description: 'Conditional branch split', defaultConfig: { expression: 'value > 10000' } },
@@ -271,7 +271,7 @@ export const WorkflowBuilderPage: React.FC<WorkflowBuilderPageProps> = ({ setPag
       const created = addFlow({
         name: flowName.trim() || 'Untitled Workflow',
         description: `Visual workflow with ${nodes.length} nodes`,
-        createdBy: user?.name || 'Alex Morgan',
+        createdBy: user?.name || 'Sanjeev',
         active: publishedState,
         published: publishedState,
         aiEnabled,

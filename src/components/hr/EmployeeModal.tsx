@@ -85,7 +85,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({ isOpen, onClose, e
               required
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Alex Morgan"
+              placeholder="e.g. Sanjeev"
               className="w-full p-2.5 bg-[#151F32] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#818CF8]/60 transition"
             />
           </div>
@@ -97,7 +97,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({ isOpen, onClose, e
               required
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="alex@nexusflow.io"
+              placeholder="arjun.sharma@example.com"
               className="w-full p-2.5 bg-[#151F32] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#818CF8]/60 transition"
             />
           </div>

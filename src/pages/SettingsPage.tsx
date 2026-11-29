@@ -77,7 +77,7 @@ export const SettingsPage: React.FC = () => {
             <input
               type="text"
               readOnly
-              value={`${user?.name || 'Alex Morgan'} (${user?.email || 'alex@nexusflow.io'})`}
+              value={`${user?.name || 'Sanjeev'} (${user?.email || 'nexusflow@gmail.com'})`}
               className="w-full p-2.5 bg-[#151F32] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white"
             />
           </div>

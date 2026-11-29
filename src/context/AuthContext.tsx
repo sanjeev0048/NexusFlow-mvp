@@ -15,12 +15,12 @@ interface AuthContextType {
 
 const defaultAdminUser: User = {
   id: 'usr-admin-01',
-  name: 'Alex Morgan',
-  email: 'alex.morgan@nexusflow.io',
+  name: 'Sanjeev',
+  email: 'nexusflow@gmail.com',
   role: 'admin',
   organizationId: 'org-demo-001',
   organizationName: 'NexusFlow Technologies Inc.',
-  avatar: ''
+  avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,20 +38,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  // Demo user preset switch
+  // Demo user preset switch with consistent Indian corporate personas
   const loginAsDemoUser = (role: UserRole = 'admin') => {
-    let name = 'Alex Morgan';
-    let email = 'alex.morgan@nexusflow.io';
+    let name = 'Sanjeev';
+    let email = 'nexusflow@gmail.com';
+    let avatar = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80';
     
     if (role === 'sales') {
-      name = 'Marcus Vance';
-      email = 'marcus.v@nexusflow.io';
+      name = 'Karthik Raj';
+      email = 'karthik.raj@example.com';
+      avatar = 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80';
     } else if (role === 'hr') {
-      name = 'Alexander Wright';
-      email = 'alex.w@nexusflow.io';
+      name = 'Priya Raman';
+      email = 'priya.raman@example.com';
+      avatar = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80';
     } else if (role === 'finance') {
-      name = 'Sophia Chen';
-      email = 'sophia.c@nexusflow.io';
+      name = 'Divya Krishnan';
+      email = 'divya.krishnan@example.com';
+      avatar = 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80';
     }
 
     const demoUser: User = {
@@ -61,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role,
       organizationId: 'org-demo-001',
       organizationName: 'NexusFlow Technologies Inc.',
-      avatar: ''
+      avatar
     };
     setUser(demoUser);
   };
@@ -77,20 +81,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email: data.user.email || email,
           role: 'admin',
           organizationId: data.user.user_metadata?.organization_id || 'org-live-01',
-          organizationName: data.user.user_metadata?.organization_name || 'Enterprise Workspace'
+          organizationName: data.user.user_metadata?.organization_name || 'Enterprise Workspace',
+          avatar: defaultAdminUser.avatar
         });
         return {};
       }
     }
 
     // Offline / Demo authentication
+    const displayName = email.toLowerCase() === 'nexusflow@gmail.com' ? 'Sanjeev' : email.split('@')[0].replace('.', ' ').replace(/^./, str => str.toUpperCase());
     setUser({
       id: 'usr-offline-01',
-      name: email.split('@')[0].replace('.', ' ').replace(/^./, str => str.toUpperCase()),
+      name: displayName,
       email,
       role: 'admin',
       organizationId: 'org-demo-001',
-      organizationName: 'NexusFlow Technologies Inc.'
+      organizationName: 'NexusFlow Technologies Inc.',
+      avatar: defaultAdminUser.avatar
     });
     return {};
   };
@@ -115,7 +122,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email,
           role: 'admin',
           organizationId: 'org-live-01',
-          organizationName: `${name}'s Organization`
+          organizationName: `${name}'s Organization`,
+          avatar: defaultAdminUser.avatar
         });
         return {};
       }
@@ -128,7 +136,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email,
       role: 'admin',
       organizationId: `org-${Date.now()}`,
-      organizationName: `${name}'s Organization`
+      organizationName: `${name}'s Organization`,
+      avatar: defaultAdminUser.avatar
     });
     return {};
   };

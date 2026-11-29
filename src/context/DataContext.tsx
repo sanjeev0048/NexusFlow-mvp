@@ -389,17 +389,17 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Current user's attendance status today
   const todayStr = new Date().toISOString().split('T')[0];
-  const currentAttendance = attendance.find(a => a.employeeName === (user?.name || 'Alex Morgan') && a.date === todayStr) || null;
+  const currentAttendance = attendance.find(a => a.employeeName === (user?.name || 'Sanjeev') && a.date === todayStr) || null;
 
   const toggleCheckIn = () => {
-    const empName = user?.name || 'Alex Morgan';
+    const empName = user?.name || 'Sanjeev';
     const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     if (!currentAttendance || !currentAttendance.checkIn) {
       // Check In
       const newRecord: AttendanceRecord = {
         id: generateId('ATT'),
-        employeeId: user?.id || 'EMP-01',
+        employeeId: user?.id || 'EMP-1001',
         employeeName: empName,
         date: todayStr,
         checkIn: nowTime,

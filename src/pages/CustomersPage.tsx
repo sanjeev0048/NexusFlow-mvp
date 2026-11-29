@@ -127,9 +127,24 @@ export const CustomersPage: React.FC = () => {
                   >
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#151F32] border border-white/10 text-[#818CF8] flex items-center justify-center font-bold text-xs shadow-sm">
-                          {customer.name.charAt(0)}
-                        </div>
+                        <img
+                          src={
+                            customer.name === 'Ananya Iyer'
+                              ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
+                              : customer.name === 'Rahul Verma'
+                              ? 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80'
+                              : customer.name === 'Vikram Mehta'
+                              ? 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80'
+                              : customer.name === 'Sneha Nair'
+                              ? 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80'
+                              : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+                          }
+                          alt={customer.name}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                          className="w-9 h-9 rounded-full object-cover border border-[#8B5CF6]/30 shadow-sm shrink-0"
+                        />
                         <div>
                           <div className="font-semibold text-white group-hover:text-[#818CF8] transition text-sm">
                             {customer.name}

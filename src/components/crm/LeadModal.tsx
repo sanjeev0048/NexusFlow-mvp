@@ -92,7 +92,7 @@ export const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, leadToEdi
               required
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Sarah Jenkins"
+              placeholder="e.g. Ananya Iyer"
               className="w-full p-2.5 bg-[#151F32] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#818CF8]/60 transition"
             />
           </div>
@@ -103,7 +103,7 @@ export const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, leadToEdi
               required
               value={company}
               onChange={e => setCompany(e.target.value)}
-              placeholder="e.g. Acme Corp"
+              placeholder="e.g. Apex Cloud Solutions"
               className="w-full p-2.5 bg-[#151F32] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#818CF8]/60 transition"
             />
           </div>

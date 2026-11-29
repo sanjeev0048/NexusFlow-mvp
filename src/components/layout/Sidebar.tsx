@@ -244,12 +244,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, setPage, isOpen, s
         {/* User Info & Sign Out Footer */}
         <div className="p-3 border-t border-[#272437] bg-[#0B0D16] space-y-2">
           <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#11111B] border border-[#272437]">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#8B5CF6] to-[#A855F7] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-glow-primary">
-              {user?.name?.charAt(0) || 'A'}
-            </div>
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user?.name || 'User'}
+                className="w-8 h-8 rounded-lg object-cover border border-[#8B5CF6]/30 shrink-0 shadow-sm"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#8B5CF6] to-[#A855F7] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-glow-primary">
+                {user?.name?.charAt(0) || 'A'}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-[#F8FAFC] truncate">{user?.name || 'Alex Morgan'}</div>
-              <div className="text-[10px] text-[#9292A5] truncate">{user?.email || 'alex@nexusflow.io'}</div>
+              <div className="text-xs font-semibold text-[#F8FAFC] truncate">{user?.name || 'Sanjeev'}</div>
+              <div className="text-[10px] text-[#9292A5] truncate">{user?.email || 'nexusflow@gmail.com'}</div>
             </div>
           </div>
 

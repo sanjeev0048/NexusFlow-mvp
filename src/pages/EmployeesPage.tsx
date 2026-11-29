@@ -149,9 +149,20 @@ export const EmployeesPage: React.FC = () => {
                   <tr key={emp.id} className="hover:bg-white/[0.03] transition-colors group">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#151F32] border border-white/10 text-[#818CF8] flex items-center justify-center font-bold text-xs shadow-sm">
-                          {emp.name.charAt(0)}
-                        </div>
+                        {emp.avatar ? (
+                          <img
+                            src={emp.avatar}
+                            alt={emp.name}
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                            className="w-9 h-9 rounded-full object-cover border border-[#8B5CF6]/30 shadow-sm shrink-0"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-[#151F32] border border-white/10 text-[#818CF8] flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                            {emp.name.charAt(0)}
+                          </div>
+                        )}
                         <div>
                           <div className="font-semibold text-white group-hover:text-[#818CF8] transition text-sm">
                             {emp.name}
