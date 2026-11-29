@@ -12,33 +12,33 @@ export const DemoBanner: React.FC<DemoBannerProps> = ({ onOpenSettings }) => {
   const { geminiApiKey } = useData();
 
   return (
-    <div className="bg-[#0D121F] border-b border-white/[0.06] text-[11px] px-4 py-1.5 flex items-center justify-between text-[#94A3B8]">
+    <div className="bg-[#0B0D16] border-b border-[#272437] text-[11px] px-4 py-1.5 flex items-center justify-between text-[#9292A5]">
       <div className="flex items-center gap-3">
         {isSupabaseActive ? (
-          <span className="flex items-center gap-1.5 text-[#2DD4BF] font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />
+          <span className="flex items-center gap-1.5 text-[#22C55E] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Multi-Tenant PostgreSQL Cloud</span>
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-amber-300 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span className="flex items-center gap-1.5 text-[#F59E0B] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
             <Database className="w-3.5 h-3.5" />
             <span>Interactive Demo Store (Local Persistence)</span>
           </span>
         )}
 
-        <span className="text-white/20 hidden sm:inline">•</span>
+        <span className="text-[#272437] hidden sm:inline">•</span>
 
-        <span className="hidden sm:flex items-center gap-1 text-[#818CF8]">
+        <span className="hidden sm:flex items-center gap-1 text-[#A855F7]">
           <Sparkles className="w-3 h-3" />
-          <span>{geminiApiKey ? 'Gemini 1.5 Pro Connected' : 'NexusFlow AI Engine'}</span>
+          <span>{geminiApiKey ? 'Gemini AI Connected' : 'FlowAI Engine'}</span>
         </span>
       </div>
 
       <button
         onClick={onOpenSettings}
-        className="text-[11px] text-[#94A3B8] hover:text-[#F8FAFC] flex items-center gap-1 font-mono transition"
+        className="text-[11px] text-[#9292A5] hover:text-[#F8FAFC] flex items-center gap-1 font-mono transition"
       >
         <span>Configure Tenant / API Keys</span>
         <ArrowRight className="w-3 h-3" />

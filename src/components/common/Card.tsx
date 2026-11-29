@@ -17,11 +17,11 @@ export const Card: React.FC<CardProps> = ({
   <div 
     className={`rounded-2xl border transition-all duration-200 ${
       elevated 
-        ? 'bg-[#151F32] border-white/10 shadow-card-elevated' 
-        : 'bg-[#101827] border-white/[0.07] shadow-card-subtle'
+        ? 'bg-[#171522] border-[#272437] shadow-card-elevated' 
+        : 'bg-[#11111B] border-[#272437] shadow-card-subtle'
     } ${
       hoverable 
-        ? 'hover:border-white/20 hover:shadow-card-elevated hover:bg-[#131D2E] transition-all' 
+        ? 'hover:border-[#8B5CF6]/40 hover:shadow-card-elevated hover:bg-[#171522] transition-all' 
         : ''
     } ${className}`}
     {...props}

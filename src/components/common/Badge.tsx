@@ -2,7 +2,7 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple' | 'accent';
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple' | 'accent' | 'neutral';
   className?: string;
   dot?: boolean;
 }
@@ -15,46 +15,52 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const styles: Record<string, { bg: string; text: string; border: string; dotColor: string }> = {
     default: {
-      bg: 'bg-white/[0.04]',
-      text: 'text-[#94A3B8]',
-      border: 'border-white/[0.08]',
-      dotColor: 'bg-slate-400'
+      bg: 'bg-[#171522]',
+      text: 'text-[#9292A5]',
+      border: 'border-[#272437]',
+      dotColor: 'bg-[#9292A5]'
     },
     success: {
-      bg: 'bg-[#2DD4BF]/10',
-      text: 'text-[#2DD4BF]',
-      border: 'border-[#2DD4BF]/20',
-      dotColor: 'bg-[#2DD4BF]'
+      bg: 'bg-[#22C55E]/10',
+      text: 'text-[#22C55E]',
+      border: 'border-[#22C55E]/25',
+      dotColor: 'bg-[#22C55E]'
     },
     warning: {
-      bg: 'bg-amber-400/10',
-      text: 'text-amber-300',
-      border: 'border-amber-400/20',
-      dotColor: 'bg-amber-400'
+      bg: 'bg-[#F59E0B]/10',
+      text: 'text-[#F59E0B]',
+      border: 'border-[#F59E0B]/25',
+      dotColor: 'bg-[#F59E0B]'
     },
     danger: {
-      bg: 'bg-rose-500/10',
-      text: 'text-rose-400',
-      border: 'border-rose-500/20',
-      dotColor: 'bg-rose-500'
+      bg: 'bg-[#EF4444]/10',
+      text: 'text-[#EF4444]',
+      border: 'border-[#EF4444]/25',
+      dotColor: 'bg-[#EF4444]'
     },
     info: {
       bg: 'bg-sky-500/10',
       text: 'text-sky-300',
-      border: 'border-sky-500/20',
+      border: 'border-sky-500/25',
       dotColor: 'bg-sky-400'
     },
     purple: {
-      bg: 'bg-[#818CF8]/10',
-      text: 'text-[#818CF8]',
-      border: 'border-[#818CF8]/25',
-      dotColor: 'bg-[#818CF8]'
+      bg: 'bg-[#8B5CF6]/15',
+      text: 'text-[#A855F7]',
+      border: 'border-[#8B5CF6]/30',
+      dotColor: 'bg-[#8B5CF6]'
     },
     accent: {
-      bg: 'bg-[#2DD4BF]/10',
-      text: 'text-[#2DD4BF]',
-      border: 'border-[#2DD4BF]/30',
-      dotColor: 'bg-[#2DD4BF]'
+      bg: 'bg-[#A855F7]/15',
+      text: 'text-[#C084FC]',
+      border: 'border-[#A855F7]/30',
+      dotColor: 'bg-[#A855F7]'
+    },
+    neutral: {
+      bg: 'bg-white/[0.04]',
+      text: 'text-[#9292A5]',
+      border: 'border-[#272437]',
+      dotColor: 'bg-[#9292A5]'
     }
   };
 

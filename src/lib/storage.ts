@@ -1,5 +1,5 @@
 import { 
-  Lead, Customer, Product, Order, Invoice, Expense, Employee, AttendanceRecord 
+  Lead, Customer, Product, Order, Invoice, Expense, Employee, AttendanceRecord, AutomationFlow, OnboardingStepId 
 } from '../types';
 
 export const STORAGE_KEYS = {
@@ -13,7 +13,9 @@ export const STORAGE_KEYS = {
   INVOICES: 'nexusflow_invoices_v2',
   EXPENSES: 'nexusflow_expenses_v2',
   EMPLOYEES: 'nexusflow_employees_v2',
-  ATTENDANCE: 'nexusflow_attendance_v2'
+  ATTENDANCE: 'nexusflow_attendance_v2',
+  FLOWS: 'nexusflow_flows_v1',
+  ONBOARDING: 'nexusflow_onboarding_v1'
 };
 
 export const initialLeads: Lead[] = [
@@ -26,6 +28,9 @@ export const initialLeads: Lead[] = [
     value: 45000, 
     status: 'Qualified', 
     score: 88, 
+    source: 'Website',
+    campaign: 'Q2 Enterprise Cloud',
+    isFavorite: true,
     assignedTo: 'Marcus Vance',
     notes: 'Interested in enterprise cloud deployment for 200 seats.',
     createdAt: '2025-05-01' 
@@ -39,6 +44,9 @@ export const initialLeads: Lead[] = [
     value: 120000, 
     status: 'Proposal', 
     score: 94, 
+    source: 'Email',
+    campaign: 'Outbound Executive',
+    isFavorite: true,
     assignedTo: 'Sophia Chen',
     notes: 'Requested custom SLA agreement and dedicated support engineer.',
     createdAt: '2025-05-04' 
@@ -52,6 +60,9 @@ export const initialLeads: Lead[] = [
     value: 35000, 
     status: 'Contacted', 
     score: 62, 
+    source: 'WhatsApp',
+    campaign: 'ERP Migration Webinar',
+    isFavorite: false,
     assignedTo: 'Marcus Vance',
     notes: 'Evaluating migration options from legacy on-premise ERP.',
     createdAt: '2025-05-08' 
@@ -65,6 +76,9 @@ export const initialLeads: Lead[] = [
     value: 85000, 
     status: 'Closed Won', 
     score: 98, 
+    source: 'Manual',
+    campaign: 'Partner Referral',
+    isFavorite: false,
     assignedTo: 'Sophia Chen',
     notes: 'Contract signed. Onboarding scheduled for next Monday.',
     createdAt: '2025-05-10' 
@@ -77,7 +91,10 @@ export const initialLeads: Lead[] = [
     phone: '+1 (555) 912-3341',
     value: 18000, 
     status: 'New', 
-    score: 45, 
+    score: 38, 
+    source: 'Instagram',
+    campaign: 'Spring Product Launch',
+    isFavorite: false,
     assignedTo: 'Unassigned',
     notes: 'Downloaded product catalog from marketing landing page.',
     createdAt: '2025-05-14' 
@@ -245,6 +262,83 @@ export const initialAttendance: AttendanceRecord[] = [
   { id: 'ATT-03', employeeId: 'EMP-03', employeeName: 'Marcus Vance', date: '2025-05-18', checkIn: null, checkOut: null, hoursWorked: 0, status: 'On Leave' },
   { id: 'ATT-04', employeeId: 'EMP-04', employeeName: 'Emily Watson', date: '2025-05-18', checkIn: '09:35 AM', checkOut: '06:00 PM', hoursWorked: 8.41, status: 'Late' },
   { id: 'ATT-05', employeeId: 'EMP-05', employeeName: 'David Zhao', date: '2025-05-18', checkIn: '08:45 AM', checkOut: '05:00 PM', hoursWorked: 8.25, status: 'Present' }
+];
+
+export const initialOnboardingSteps: Record<OnboardingStepId, boolean> = {
+  workspace: true,
+  team: false,
+  tools: false,
+  modules: false,
+};
+
+export const initialFlows: AutomationFlow[] = [
+  {
+    id: 'FLW-101',
+    name: 'High-Value Lead AI Qualification',
+    description: 'Scores incoming CRM leads with FlowAI, routes hot leads to Account Executives, and sends instant WhatsApp welcome.',
+    createdBy: 'Alex Morgan',
+    lastUpdated: '2025-05-18 14:20',
+    active: true,
+    published: true,
+    aiEnabled: true,
+    isDemo: true,
+    runsCount: 342,
+    nodes: [
+      { id: 'n1', category: 'trigger', type: 'New Lead', label: 'New Lead Captured', description: 'Fires when a lead enters CRM', x: 80, y: 160, config: { source: 'All Channels' } },
+      { id: 'n2', category: 'action', type: 'Trigger FlowAI', label: 'FlowAI Lead Scoring', description: 'Enrich & score intent 0-100', x: 370, y: 160, config: { model: 'FlowAI-Enterprise' } },
+      { id: 'n3', category: 'condition', type: 'Lead Score', label: 'Score >= 80?', description: 'Branch hot vs warm leads', x: 660, y: 160, config: { operator: '>=', threshold: '80' } },
+      { id: 'n4', category: 'action', type: 'Assign Employee', label: 'Assign Senior AE', description: 'Route to Sophia Chen', x: 960, y: 70, config: { assignee: 'Sophia Chen' } },
+      { id: 'n5', category: 'action', type: 'Send Email', label: 'Send Nurture Sequence', description: 'Automated product overview', x: 960, y: 250, config: { template: 'Enterprise Nurture' } },
+    ],
+    edges: [
+      { id: 'e1', source: 'n1', target: 'n2' },
+      { id: 'e2', source: 'n2', target: 'n3' },
+      { id: 'e3', source: 'n3', target: 'n4', label: 'Hot (Yes)' },
+      { id: 'e4', source: 'n3', target: 'n5', label: 'Nurture (No)' },
+    ],
+  },
+  {
+    id: 'FLW-102',
+    name: 'Order Fulfillment & Invoice Dispatch',
+    description: 'Automatically generates finance invoice and notifies warehouse operations when a new order is placed.',
+    createdBy: 'Sophia Chen',
+    lastUpdated: '2025-05-16 09:45',
+    active: true,
+    published: true,
+    aiEnabled: false,
+    isDemo: true,
+    runsCount: 189,
+    nodes: [
+      { id: 'n1', category: 'trigger', type: 'New Order', label: 'New Order Confirmed', description: 'Triggers on checkout completion', x: 100, y: 140, config: { minAmount: '0' } },
+      { id: 'n2', category: 'action', type: 'Create Task', label: 'Create Fulfillment Task', description: 'Assign to Operations queue', x: 400, y: 140, config: { queue: 'Warehouse Ops' } },
+      { id: 'n3', category: 'action', type: 'Send Email', label: 'Dispatch PDF Invoice', description: 'Send receipt to client email', x: 700, y: 140, config: { template: 'Order Invoice' } },
+    ],
+    edges: [
+      { id: 'e1', source: 'n1', target: 'n2' },
+      { id: 'e2', source: 'n2', target: 'n3' },
+    ],
+  },
+  {
+    id: 'FLW-103',
+    name: 'WhatsApp VIP Concierge Routing',
+    description: 'Detects VIP customer messages, triggers AI sentiment check, and requests human approval for SLA escalation.',
+    createdBy: 'Marcus Vance',
+    lastUpdated: '2025-05-12 17:10',
+    active: false,
+    published: false,
+    aiEnabled: true,
+    isDemo: true,
+    runsCount: 64,
+    nodes: [
+      { id: 'n1', category: 'trigger', type: 'Incoming Message', label: 'Incoming WhatsApp', description: 'Monitors VIP support line', x: 100, y: 160, config: { channel: 'WhatsApp' } },
+      { id: 'n2', category: 'condition', type: 'Customer Status', label: 'Is Active Enterprise?', description: 'Check account tier', x: 400, y: 160, config: { status: 'Active' } },
+      { id: 'n3', category: 'other', type: 'Human Approval', label: 'Approve SLA Escalation', description: 'Wait for manager sign-off', x: 700, y: 160, config: { approver: 'VP Ops' } },
+    ],
+    edges: [
+      { id: 'e1', source: 'n1', target: 'n2' },
+      { id: 'e2', source: 'n2', target: 'n3', label: 'VIP' },
+    ],
+  }
 ];
 
 export function getStoredData<T>(key: string, defaultValue: T): T {

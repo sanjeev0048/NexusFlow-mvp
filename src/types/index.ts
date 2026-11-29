@@ -7,6 +7,7 @@ export type Page =
   | 'login' 
   | 'signup' 
   | 'dashboard' 
+  | 'inbox'
   | 'leads' 
   | 'customers' 
   | 'sales-pipeline' 
@@ -16,8 +17,13 @@ export type Page =
   | 'expenses' 
   | 'employees' 
   | 'attendance' 
+  | 'automations'
+  | 'workflow-builder'
+  | 'templates'
   | 'analytics' 
   | 'flow-ai' 
+  | 'knowledge-base'
+  | 'billing'
   | 'settings';
 
 export type UserRole = 'admin' | 'manager' | 'sales' | 'finance' | 'hr' | 'member';
@@ -34,6 +40,8 @@ export interface User {
 
 export type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Proposal' | 'Closed Won' | 'Closed Lost';
 
+export type LeadSource = 'Website' | 'WhatsApp' | 'Instagram' | 'Email' | 'Manual';
+
 export interface Lead {
   id: string;
   name: string;
@@ -43,6 +51,9 @@ export interface Lead {
   value: number;
   status: LeadStatus;
   score: number; // AI score 0-100
+  source?: LeadSource;
+  campaign?: string;
+  isFavorite?: boolean;
   assignedTo?: string; // Employee ID or name
   notes?: string;
   createdAt: string;
@@ -185,3 +196,44 @@ export interface ToastMessage {
   title: string;
   message?: string;
 }
+
+// ==========================================
+// AUTOMATIONS & VISUAL WORKFLOW BUILDER
+// ==========================================
+
+export type WorkflowNodeCategory = 'trigger' | 'action' | 'condition' | 'other';
+
+export interface WorkflowNode {
+  id: string;
+  category: WorkflowNodeCategory;
+  type: string;
+  label: string;
+  description?: string;
+  x: number;
+  y: number;
+  config: Record<string, string>;
+}
+
+export interface WorkflowEdge {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+}
+
+export interface AutomationFlow {
+  id: string;
+  name: string;
+  description?: string;
+  createdBy: string;
+  lastUpdated: string;
+  active: boolean;
+  published: boolean;
+  aiEnabled: boolean;
+  isDemo?: boolean;
+  runsCount: number;
+  nodes: WorkflowNode[];
+  edges: WorkflowEdge[];
+}
+
+export type OnboardingStepId = 'workspace' | 'team' | 'tools' | 'modules';

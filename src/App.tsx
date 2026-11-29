@@ -27,6 +27,9 @@ import { AttendancePage } from './pages/AttendancePage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { FlowAIPage } from './pages/FlowAIPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AutomationsPage } from './pages/AutomationsPage';
+import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
+import { InboxPage, TemplatesPage, KnowledgeBasePage, BillingPage } from './pages/WorkspaceModulePages';
 
 const AppContent: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -96,7 +99,7 @@ const AppContent: React.FC = () => {
 
   // 3. Application Workspace Shell
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 flex flex-col md:flex-row antialiased">
+    <div className="min-h-screen bg-[#08080D] font-sans text-[#F8FAFC] flex flex-col md:flex-row antialiased">
       {/* Enterprise Sidebar */}
       <Sidebar 
         activePage={activePage} 
@@ -113,6 +116,7 @@ const AppContent: React.FC = () => {
         {/* Global Top Navbar */}
         <Navbar 
           toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+          setPage={handleSetPage}
           theme={theme} 
           setTheme={setTheme} 
         />
@@ -127,6 +131,7 @@ const AppContent: React.FC = () => {
             />
           )}
 
+          {activePage === 'inbox' && <InboxPage setPage={handleSetPage} />}
           {activePage === 'leads' && <LeadsPage />}
           {activePage === 'customers' && <CustomersPage />}
           {activePage === 'sales-pipeline' && <SalesPipelinePage />}
@@ -136,8 +141,13 @@ const AppContent: React.FC = () => {
           {activePage === 'expenses' && <ExpensesPage />}
           {activePage === 'employees' && <EmployeesPage />}
           {activePage === 'attendance' && <AttendancePage />}
+          {activePage === 'automations' && <AutomationsPage setPage={handleSetPage} />}
+          {activePage === 'workflow-builder' && <WorkflowBuilderPage setPage={handleSetPage} />}
+          {activePage === 'templates' && <TemplatesPage setPage={handleSetPage} />}
           {activePage === 'analytics' && <AnalyticsPage />}
           {activePage === 'flow-ai' && <FlowAIPage />}
+          {activePage === 'knowledge-base' && <KnowledgeBasePage setPage={handleSetPage} />}
+          {activePage === 'billing' && <BillingPage setPage={handleSetPage} />}
           {activePage === 'settings' && <SettingsPage />}
         </main>
       </div>

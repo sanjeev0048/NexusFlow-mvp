@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { 
-  Lead, Customer, Product, Order, Invoice, Expense, Employee, AttendanceRecord, ToastMessage, LeadStatus, InvoiceStatus, OrderStatus 
+  Lead, Customer, Product, Order, Invoice, Expense, Employee, AttendanceRecord, ToastMessage, LeadStatus, InvoiceStatus, OrderStatus, AutomationFlow, OnboardingStepId 
 } from '../types';
 import { 
   STORAGE_KEYS, getStoredData, setStoredData, 
   initialLeads, initialCustomers, initialProducts, initialOrders, 
-  initialInvoices, initialExpenses, initialEmployees, initialAttendance 
+  initialInvoices, initialExpenses, initialEmployees, initialAttendance,
+  initialFlows, initialOnboardingSteps
 } from '../lib/storage';
 import { calculateAILeadScore, generateId } from '../lib/utils';
 import { useAuth } from './AuthContext';
@@ -19,6 +20,23 @@ interface DataContextType {
   updateLeadStatus: (id: string, status: LeadStatus) => void;
   assignLeadEmployee: (id: string, employeeName: string) => void;
   convertLeadToCustomer: (id: string) => void;
+  toggleLeadFavorite: (id: string) => void;
+  bulkDeleteLeads: (ids: string[]) => void;
+
+  // Automations & Workflows
+  flows: AutomationFlow[];
+  activeFlowId: string | null;
+  setActiveFlowId: (id: string | null) => void;
+  addFlow: (flow: Omit<AutomationFlow, 'id' | 'lastUpdated' | 'runsCount'>) => AutomationFlow;
+  updateFlow: (id: string, updates: Partial<AutomationFlow>) => void;
+  deleteFlow: (id: string) => void;
+  duplicateFlow: (id: string) => void;
+  toggleFlowActive: (id: string) => void;
+
+  // Onboarding
+  onboardingSteps: Record<OnboardingStepId, boolean>;
+  toggleOnboardingStep: (step: OnboardingStepId) => void;
+  completeOnboarding: () => void;
 
   // Customers
   customers: Customer[];
@@ -85,6 +103,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [expenses, setExpenses] = useState<Expense[]>(() => getStoredData(STORAGE_KEYS.EXPENSES, initialExpenses));
   const [employees, setEmployees] = useState<Employee[]>(() => getStoredData(STORAGE_KEYS.EMPLOYEES, initialEmployees));
   const [attendance, setAttendance] = useState<AttendanceRecord[]>(() => getStoredData(STORAGE_KEYS.ATTENDANCE, initialAttendance));
+  const [flows, setFlows] = useState<AutomationFlow[]>(() => getStoredData(STORAGE_KEYS.FLOWS, initialFlows));
+  const [activeFlowId, setActiveFlowId] = useState<string | null>(null);
+  const [onboardingSteps, setOnboardingSteps] = useState<Record<OnboardingStepId, boolean>>(() => getStoredData(STORAGE_KEYS.ONBOARDING, initialOnboardingSteps));
   const [geminiApiKey, setGeminiApiKeyState] = useState<string>(() => getStoredData(STORAGE_KEYS.GEMINI_KEY, ''));
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -97,6 +118,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => { setStoredData(STORAGE_KEYS.EXPENSES, expenses); }, [expenses]);
   useEffect(() => { setStoredData(STORAGE_KEYS.EMPLOYEES, employees); }, [employees]);
   useEffect(() => { setStoredData(STORAGE_KEYS.ATTENDANCE, attendance); }, [attendance]);
+  useEffect(() => { setStoredData(STORAGE_KEYS.FLOWS, flows); }, [flows]);
+  useEffect(() => { setStoredData(STORAGE_KEYS.ONBOARDING, onboardingSteps); }, [onboardingSteps]);
 
   const setGeminiApiKey = (key: string) => {
     setGeminiApiKeyState(key);
@@ -459,6 +482,68 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         attendance,
         currentAttendance,
         toggleCheckIn,
+
+        toggleLeadFavorite: (id: string) => {
+          setLeads(prev => prev.map(l => l.id === id ? { ...l, isFavorite: !l.isFavorite } : l));
+        },
+        bulkDeleteLeads: (ids: string[]) => {
+          setLeads(prev => prev.filter(l => !ids.includes(l.id)));
+          addToast({ type: 'info', title: 'Leads Removed', message: `${ids.length} selected lead(s) deleted.` });
+        },
+
+        flows,
+        activeFlowId,
+        setActiveFlowId,
+        addFlow: (flowData) => {
+          const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          const newFlow: AutomationFlow = {
+            ...flowData,
+            id: generateId('FLW'),
+            lastUpdated: nowStr,
+            runsCount: 0,
+            isDemo: false,
+          };
+          setFlows(prev => [newFlow, ...prev]);
+          addToast({ type: 'success', title: 'Workflow Created', message: `"${newFlow.name}" saved to workspace.` });
+          return newFlow;
+        },
+        updateFlow: (id, updates) => {
+          const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          setFlows(prev => prev.map(f => f.id === id ? { ...f, ...updates, lastUpdated: nowStr } : f));
+        },
+        deleteFlow: (id) => {
+          setFlows(prev => prev.filter(f => f.id !== id));
+          addToast({ type: 'info', title: 'Flow Deleted', message: 'Automation workflow removed.' });
+        },
+        duplicateFlow: (id) => {
+          const orig = flows.find(f => f.id === id);
+          if (!orig) return;
+          const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          const copy: AutomationFlow = {
+            ...orig,
+            id: generateId('FLW'),
+            name: `${orig.name} (Copy)`,
+            active: false,
+            published: false,
+            isDemo: false,
+            lastUpdated: nowStr,
+            runsCount: 0,
+          };
+          setFlows(prev => [copy, ...prev]);
+          addToast({ type: 'success', title: 'Flow Duplicated', message: `Created "${copy.name}".` });
+        },
+        toggleFlowActive: (id) => {
+          setFlows(prev => prev.map(f => f.id === id ? { ...f, active: !f.active } : f));
+        },
+
+        onboardingSteps,
+        toggleOnboardingStep: (step) => {
+          setOnboardingSteps(prev => ({ ...prev, [step]: !prev[step] }));
+        },
+        completeOnboarding: () => {
+          setOnboardingSteps({ workspace: true, team: true, tools: true, modules: true });
+          addToast({ type: 'success', title: 'Onboarding Complete', message: 'Your NexusFlow workspace is fully configured.' });
+        },
 
         geminiApiKey,
         setGeminiApiKey,

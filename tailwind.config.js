@@ -9,16 +9,21 @@ export default {
     extend: {
       colors: {
         nf: {
-          bg: '#080B14',
-          surface: '#101827',
-          elevated: '#151F32',
-          border: 'rgba(255, 255, 255, 0.08)',
-          borderSubtle: 'rgba(255, 255, 255, 0.04)',
-          primary: '#818CF8',
-          accent: '#2DD4BF',
+          bg: '#08080D',
+          sidebar: '#0B0D16',
+          surface: '#11111B',
+          elevated: '#171522',
+          border: '#272437',
+          borderSubtle: 'rgba(255, 255, 255, 0.05)',
+          primary: '#8B5CF6',
+          secondary: '#A855F7',
+          accent: '#8B5CF6',
           text: '#F8FAFC',
-          muted: '#94A3B8',
-          subtle: '#64748B',
+          muted: '#9292A5',
+          subtle: '#64647A',
+          success: '#22C55E',
+          warning: '#F59E0B',
+          danger: '#EF4444',
         }
       },
       fontFamily: {
@@ -26,10 +31,11 @@ export default {
         mono: ['JetBrains Mono', 'Fira Code', 'monospace']
       },
       boxShadow: {
-        'glow-primary': '0 0 30px -5px rgba(129, 140, 248, 0.25)',
-        'glow-accent': '0 0 30px -5px rgba(45, 212, 191, 0.25)',
-        'card-subtle': '0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-        'card-elevated': '0 12px 32px -4px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)',
+        'glow-primary': '0 0 28px -4px rgba(139, 92, 246, 0.45)',
+        'glow-violet': '0 0 24px -2px rgba(168, 85, 247, 0.35)',
+        'glow-accent': '0 0 28px -5px rgba(34, 197, 94, 0.25)',
+        'card-subtle': '0 4px 24px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)',
+        'card-elevated': '0 14px 36px -6px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
       },
       keyframes: {
         fadeIn: {
